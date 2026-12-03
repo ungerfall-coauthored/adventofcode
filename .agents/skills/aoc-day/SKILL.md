@@ -166,7 +166,7 @@ After validated solutions **and completed measurements**, create a post in
 been migrated and bootstrapped in the sibling `../blog/` sandbox; reuse that
 checkout, verify its origin, and read its current `AGENTS.md`, `README.md`, and
 nearby posts before editing. Preserve existing work. Do not create another
-blog fork or use the old `Ungerfall/ungerfall.github.io` site.
+blog repository or use the old `Ungerfall/ungerfall.github.io` site.
 
 The current blog is Jekyll. Follow its current conventions, normally
 `_posts/YYYY-12-DD-advent-of-code-YYYY-day-DD.md`, dated on the puzzle's release
@@ -195,8 +195,9 @@ Use exactly these three main sections, in this order:
    and tradeoffs against alternative approaches. Support criticism with the
    algorithm, not naming, formatting, cleanliness, API trivia, dictionary
    capacity tuning, or other implementation nitpicks. Do not manufacture
-   flaws or insult the author. Separate facts from hypotheses and include
-   human timings only if explicitly requested and actually benchmarked fairly.
+   flaws or insult the author. Separate facts from hypotheses; do not include
+   human timings, because the human implementation is never stored, ported, or
+   benchmarked here.
    Include **Estimated approach score: x/10** using the qualitative contract
    above, not a benchmark formula or a human-timing disclaimer.
 3. **AI Solution**: use this exact heading. Identify the implementations as
@@ -215,9 +216,8 @@ Use exactly these three main sections, in this order:
    one compact AI-only benchmark table, one short takeaway/caveat, and links
    to reviewed AI source and the full report. Move detailed environment,
    complete statistics, commands, and validation history to that report.
-   Do not include human implementation, timings, comparisons, score, or
-   human-comparison report links in **AI Solution**; human review belongs
-   only in **Humanslop**.
+   Do not include human implementation, timings, comparisons, or score in
+   **AI Solution**; human review belongs only in **Humanslop**.
 
 Do not include expected answers or personal result values anywhere in the
 article, including prose, tables, captions, and command examples. Expected

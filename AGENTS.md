@@ -21,10 +21,10 @@ git history, or its sandbox, and never add an `Ungerfall/*` remote.
 ## Human solutions
 
 Read the human implementation only while composing the article: after the AI
-work is frozen and its solution PR is merged, fetch the single upstream file for
+work is frozen and its solution PR is merged, read the single upstream file for
 that day (normally `<year>/day<day>.cs`) through read-only GitHub access at a
 pinned commit, use it only for the article's Humanslop review, and never write
-it, a copy, or a port of it into this repository.
+it, a copy, or a port of it into this repository or its sandbox.
 
 ## Daily task
 
@@ -87,8 +87,7 @@ an arbitrary day or publish a placeholder article.
 
 For each daily task, create or reuse an isolated SDK-style solution and record
 its exact restore, build, test, formatting, run, and BenchmarkDotNet commands.
-Use Release builds for measurements. Do not build every historical project or
-reuse the legacy 2022 .NET 6 benchmark dependencies for new work.
+Use Release builds for measurements.
 
 ## Workflow
 
