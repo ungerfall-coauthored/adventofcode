@@ -1,6 +1,6 @@
 ---
 name: aoc-day
-description: Solve an Advent of Code day from an input path plus expected answers or an output path, with 2-3 modern C# variants, BenchmarkDotNet measurements, upstream critique, and a fork-only blog post.
+description: Solve an Advent of Code day from an input path plus expected answers or an output path, with 2-3 modern C# variants, BenchmarkDotNet measurements, upstream critique, and a post in the coauthor blog repository.
 ---
 
 # Advent of Code daily workflow
@@ -38,16 +38,16 @@ explicitly authorizes that access in the current request.
 ## Establish the problem independently
 
 1. Read `AGENTS.md`, `.agents/rules/coauthor-isolation.md`, and any applicable
-   nested instructions. Preserve unrelated work and existing human solutions
-   without opening those solutions.
+   nested instructions. Preserve unrelated work. This repository holds no human
+   solutions; never add one, a copy, or a port of one.
 2. Obtain the actual statement for the requested year/day from the user or its
    public puzzle page. Summarize it in original words; do not copy the full
    statement or publish personal puzzle input. If either part's rules are
    inaccessible or unclear, ask for that part rather than infer the puzzle
    from the human implementation.
 3. During AI implementation, testing, optimization, and benchmarking, do not
-   read the user's implementation in upstream, this fork, copied human
-   adapters, or earlier articles/reviews. Use only the puzzle rules, supplied
+   read the user's implementation in upstream, in any copy of it, in human
+   adapters, or in earlier articles/reviews. Use only the puzzle rules, supplied
    input/expected answers, official examples, and independently developed
    reasoning. Scope code exploration to AI support and the new AI project.
 4. If human code or its review is already in context, use a fresh implementation
@@ -126,12 +126,15 @@ after all variants pass correctness checks.
 
 Finish AI correctness checks, performance tuning, and BenchmarkDotNet
 measurements, then freeze the AI implementation/tests/benchmarks in a
-recorded commit **before reading any human code**. Only after that gate:
+recorded commit **before reading any human code**. Only after that gate, and
+only while composing the article after the solution PR is merged:
 
 1. Read the corresponding solution from **`Ungerfall/adventofcode`**, normally
-   `<year>/day<day>.cs`, using read-only GitHub access. Resolve the current
-   upstream branch to a commit and read at that commit, not a stale fork copy.
-   Record an immutable `blob/<sha>/<path>` URL.
+   `<year>/day<day>.cs`, using read-only GitHub access (for example a GET
+   through the GitHub API). Resolve the current upstream branch to a commit and
+   read at that commit, never from a clone, fork, or other copy. Do not store
+   the file anywhere in this repository or its sandbox. Record an immutable
+   `blob/<sha>/<path>` URL.
 2. Use that code only for the article's **Humanslop** review. Do not revise the
    frozen AI solution using it as a reference. If an AI change is required,
    use a fresh implementation context without the human code or critique,
@@ -153,8 +156,8 @@ human approach can also receive 10/10. Do not penalize style or API choices.
 This is explicitly a qualitative estimate, **not** a measured latency ratio,
 benchmark score, or overall coding-quality grade. Do not calculate it from
 timings, require a human benchmark, or mix benchmark results into its rationale.
-Keep AI benchmarks real and separate. Existing human benchmark artifacts may
-remain historical evidence; they do not determine the current approach score.
+Keep AI benchmarks real and separate. Human benchmark artifacts do not belong in
+this repository, and they never determine the approach score.
 
 ## Blog handoff
 
@@ -166,7 +169,9 @@ nearby posts before editing. Preserve existing work. Do not create another
 blog fork or use the old `Ungerfall/ungerfall.github.io` site.
 
 The current blog is Jekyll. Follow its current conventions, normally
-`_posts/YYYY-MM-DD-advent-of-code-2026-day-DD.md` with publication date,
+`_posts/YYYY-12-DD-advent-of-code-YYYY-day-DD.md`, dated on the puzzle's release
+day (Day DD is dated December DD, not the day the article was written; Jekyll
+skips posts dated after the current UTC date), with
 `layout: post`, and a descriptive `title` in YAML front matter. Update the year
 for an explicitly requested different season. Update an existing article for
 the same day rather than create duplicates. Preserve the site's structure;
@@ -229,7 +234,8 @@ process log. Do not add a conclusion section.
 
 ## Review, landing, and publication
 
-Use the coauthor orchestrator's current workflow for each fork-only PR,
+Use the coauthor orchestrator's current workflow for each PR opened in an
+`ungerfall-coauthored` repository,
 including its separate full-capability review/fix/merge subagent and preflight
 before pushing. Finish review and merge of the solution PR first; use that
 final reviewed source commit in the blog. Then review and land the blog PR.
@@ -238,11 +244,11 @@ Do not recursively delegate reviewers or bypass checks and protections.
 Treat deployment-triggering pushes and merges as releases. Verify the blog's
 actual hosted prerequisites before triggering publication and obey all
 publication holds and applicable live-integration gates in `AGENTS.md`.
-An unconfigured fork deployment is a blocker, not permission to enable it,
-publish upstream, or claim the article is live. A merged fork post and a live
+An unconfigured blog deployment is a blocker, not permission to enable it,
+publish upstream, or claim the article is live. A merged post and a live
 public website are different outcomes; report them accurately.
 
 Return the answer-file path when requested, the two answers, solution/report locations, the
-fork PR URLs and verified merge commits, and the blog status or exact blocker.
+PR URLs and verified merge commits, and the blog status or exact blocker.
 Preparing these instructions alone does not request solving a day, running
 benchmarks, writing an article, or enabling hosting.

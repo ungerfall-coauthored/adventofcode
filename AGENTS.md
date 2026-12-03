@@ -1,21 +1,30 @@
 # AGENTS.md
 
-GenAI sandbox fork. Read [.agents/rules/coauthor-isolation.md](.agents/rules/coauthor-isolation.md) first (upstream isolation: never PR or push to `Ungerfall/*`).
+GenAI sandbox repository (a standalone repository, not a GitHub fork). Read [.agents/rules/coauthor-isolation.md](.agents/rules/coauthor-isolation.md) first (upstream isolation: never PR or push to `Ungerfall/*`).
 
 ## Repository
 
-Advent of Code solutions. Human-written solutions live in the read-only
-`Ungerfall/adventofcode` upstream; AI work belongs to this fork only.
+AI-authored Advent of Code solutions. The human-written solutions live only in
+the read-only `Ungerfall/adventofcode` upstream. This repository deliberately
+contains none of them, so they cannot influence the AI work: never fork, clone,
+fetch, subtree, copy, vendor, or port upstream content into this repository, its
+git history, or its sandbox, and never add an `Ungerfall/*` remote.
 
 ## Layout
 
-- Existing solutions are grouped by year. The 2026 human solutions are
-  standalone C# files such as `2026/day1.cs`; preserve them.
-- Put new AI implementations, tests, and benchmarks under
-  `2026/coauthored/DayDD/`, separate from human solutions and older projects.
-- The existing migrated blog is `ungerfall-coauthored/ungerfall-coauthored.github.io`,
-  checked out in the sibling `../blog/` sandbox. Reuse it; do not fork or post
-  to the old `Ungerfall/ungerfall.github.io` site.
+- Put AI implementations, tests, and benchmarks under
+  `2026/coauthored/DayDD/` (for another year, `<year>/coauthored/DayDD/`).
+- The blog is `ungerfall-coauthored/ungerfall-coauthored.github.io`,
+  checked out in the sibling `../blog/` sandbox. Reuse it; do not post to the
+  old `Ungerfall/ungerfall.github.io` site.
+
+## Human solutions
+
+Read the human implementation only while composing the article: after the AI
+work is frozen and its solution PR is merged, fetch the single upstream file for
+that day (normally `<year>/day<day>.cs`) through read-only GitHub access at a
+pinned commit, use it only for the article's Humanslop review, and never write
+it, a copy, or a port of it into this repository.
 
 ## Daily task
 
@@ -40,7 +49,7 @@ post in the migrated blog. Do not invent benchmark results or an upstream review
 
 Implement, verify, optimize, and benchmark the AI solutions from the puzzle
 statement and supplied input **before reading the human implementation**.
-Do not inspect upstream code, fork copies, human benchmark adapters, or prior
+Do not inspect upstream code, copies of it, human benchmark adapters, or prior
 human reviews during this phase. Freeze the AI work in a recorded commit
 before opening human code for the article's review. If human code is already
 in context, use a fresh implementation context without it; never claim prior
