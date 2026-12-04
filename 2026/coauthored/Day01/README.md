@@ -8,10 +8,10 @@ No authenticated puzzle download or answer submission is performed.
 
 ## Run
 
-Use the existing stable .NET 10 LTS SDK 10.0.404 / C# 14. The scoped SDK pin
-avoids changing older projects. .NET 11 is newer, but is not installed on the
-measurement machine; these implementations do not require it. Dependencies
-are pinned in their project files.
+Use the stable .NET 10 LTS SDK 10.0.404, pinned for this directory in
+`global.json`, and C# 14, set in `Directory.Build.props`. .NET 11 is newer,
+but is not installed on the measurement machine; these implementations do not
+require it. Dependencies are pinned in their project files.
 
 From this directory, with `dotnet` on PATH:
 
@@ -21,7 +21,7 @@ dotnet build Day01.slnx -c Release --no-restore
 dotnet test Tests/Tests.csproj -c Release --no-build
 dotnet format Day01.slnx --verify-no-changes --no-restore
 dotnet run --project Solver -c Release --no-build -- \
-  /path/to/input.txt --expect 136963232 482478000
+  /path/to/input.txt --expect PART1 PART2
 ```
 
 The CLI checks agreement between all three variants before printing the two
@@ -45,9 +45,11 @@ All variants parse the same string, without allocating per-line strings.
 IDs must be nonnegative `Int32` values, one per line, with at least three
 distinct IDs. Surrounding whitespace and LF/CRLF are accepted; internal
 blank or malformed lines are rejected. Products use checked `Int64`
-arithmetic. Frequency ties use **first appearance** as a deterministic
-extension matching the human solution's stable LINQ ordering; the supplied
-input has no ambiguous third-place cutoff in either part.
+arithmetic. Frequency ties are broken by **first appearance**: of two IDs with
+equal counts, the one seen earlier in the input ranks first. The rule makes the
+selection deterministic, identical in all three variants, and independent of
+hash-table enumeration order. The supplied input has no ambiguous third-place
+cutoff in either part.
 
 | Variant | Representation and selection | Time / auxiliary space |
 | --- | --- | --- |
@@ -90,13 +92,3 @@ BenchmarkDotNet. Inputs and solver state are not mutated.
 
 See `BENCHMARKS.md` for measured results, environment, exact command, code
 revision, and the resulting recommendation. Raw artifacts stay ignored.
-
-## Human baseline
-
-Reviewed [the actual upstream Day 1 source at
-cf776e8](https://github.com/Ungerfall/adventofcode/blob/cf776e85f8a6b0c89154451b466cac2cd39c3cb7/2026/day1.cs).
-It already uses `CollectionsMarshal.GetValueRefOrAddDefault` for efficient
-updates. It counts/parses separately for each part, sizes its hash table to
-the number of records, and requests frequency ordering through LINQ.
-The benchmarks here measure the three AI implementations, **not** that
-network-capable upstream script; no human-versus-AI timing claim is made.

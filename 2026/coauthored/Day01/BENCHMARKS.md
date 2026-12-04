@@ -6,10 +6,12 @@ benchmarks completed; total time was 458.28 seconds. No concurrent benchmark
 or build was started by this task during the measurements.
 
 The measured solver and benchmark source is commit
-[`d69f81b99733caad6e56252740fb54ada4c70110`](https://github.com/ungerfall-coauthored/adventofcode/tree/d69f81b99733caad6e56252740fb54ada4c70110/2026/coauthored/Day01).
-The following documentation commit changes only the CLI's recommended
-selection from histogram to dictionary and clarifies a file-identity comment;
-the measured `FrequencySolver.cs` and benchmark code are unchanged.
+`d69f81b99733caad6e56252740fb54ada4c70110` of the former fork of this repository;
+that commit is not part of this repository's own history.
+The following documentation commit of that fork changes only the CLI's
+recommended selection from histogram to dictionary and clarifies a
+file-identity comment; the measured `FrequencySolver.cs` and benchmark code
+are unchanged.
 
 ## Reproduce
 
@@ -19,19 +21,18 @@ From `2026/coauthored/Day01`, with the pinned SDK on PATH:
 dotnet restore Day01.slnx
 dotnet test Tests/Tests.csproj -c Release
 dotnet run --project Solver -c Release -- \
-  /path/to/input.txt --expect 136963232 482478000
+  /path/to/input.txt --expect PART1 PART2
 AOC_INPUT=/path/to/input.txt dotnet run --project Benchmarks -c Release -- \
   --filter '*FrequencyBenchmarks*' --exporters markdown
 ```
 
-The executed command used the supplied local file
-`/home/ungerfall/adventofcode-day1.txt` for `AOC_INPUT`. Its 7,952 bytes
+The executed command used the supplied local input file (shown above as the
+placeholder `/path/to/input.txt`) for `AOC_INPUT`. Its 7,952 bytes
 contain 1,988 IDs, 500 distinct, in the range 100-997 (898 histogram slots).
 No input contents or raw artifacts are committed. The counts at the
 most-common cutoff are 7, 6, 6 (next: 5); at the least-common cutoff they
 are 1, 1, 2 (next: 3), so ties do not change the selected triples.
-All three variants match the requester's expected answers:
-Part 1 **136963232**, Part 2 **482478000**.
+All three variants match the requester's expected answers for both parts.
 
 Each method includes parsing and solving **one part** from the same
 immutable input string. `GlobalSetup` reads the file and checks agreement;
@@ -83,8 +84,3 @@ The wide variation and RatioSD values make small speed differences
 unreliable, particularly Part2Histogram versus Part2Sorted. Repeat on a
 quiet dedicated machine before treating speed ratios as general conclusions.
 The allocation contrast is more robust than the timing ranking.
-
-Only the three AI implementations were timed. The original upstream script
-was reviewed at
-[`cf776e8`](https://github.com/Ungerfall/adventofcode/blob/cf776e85f8a6b0c89154451b466cac2cd39c3cb7/2026/day1.cs),
-not executed or benchmarked. No human-versus-AI speedup is claimed.
