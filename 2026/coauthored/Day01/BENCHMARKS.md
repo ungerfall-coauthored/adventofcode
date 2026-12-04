@@ -8,9 +8,10 @@ or build was started by this task during the measurements.
 The measured solver and benchmark source is commit
 `d69f81b99733caad6e56252740fb54ada4c70110` of the former fork of this repository;
 that commit is not part of this repository's own history.
-The following documentation commit changes only the CLI's recommended
-selection from histogram to dictionary and clarifies a file-identity comment;
-the measured `FrequencySolver.cs` and benchmark code are unchanged.
+The following documentation commit of that fork changes only the CLI's
+recommended selection from histogram to dictionary and clarifies a
+file-identity comment; the measured `FrequencySolver.cs` and benchmark code
+are unchanged.
 
 ## Reproduce
 

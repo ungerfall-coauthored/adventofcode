@@ -8,10 +8,10 @@ No authenticated puzzle download or answer submission is performed.
 
 ## Run
 
-Use the stable .NET 10 LTS SDK 10.0.404 / C# 14, pinned for this directory in
-`global.json`. .NET 11 is newer, but is not installed on the measurement
-machine; these implementations do not require it. Dependencies are pinned in
-their project files.
+Use the stable .NET 10 LTS SDK 10.0.404, pinned for this directory in
+`global.json`, and C# 14, set in `Directory.Build.props`. .NET 11 is newer,
+but is not installed on the measurement machine; these implementations do not
+require it. Dependencies are pinned in their project files.
 
 From this directory, with `dotnet` on PATH:
 
