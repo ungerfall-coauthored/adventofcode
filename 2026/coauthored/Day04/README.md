@@ -34,14 +34,17 @@ constraint.
 
 - `PeriodScan` tests periods in ascending order and records the known color for
   each remainder. It takes `O(n * p)` time for the first valid period `p`,
-  `O(n^2)` worst-case time, and `O(n)` space. Part 1 applies this separately
-  to each line; Part 2 applies it to the concatenated barcode.
+  `O(n^2)` worst-case time, and `O(n)` scratch space per barcode. Part 1 applies
+  this separately to each line and uses `O(N)` total space for the parsed
+  input, where `N` is the total number of barcode characters; Part 2 applies it
+  to the concatenated barcode and uses `O(n)` space.
 - `ConflictSieve` uses six bitsets of known-color positions. A pair of
   different colors at distance `d` forbids every period dividing `d`; bitset
   shifts find all such distances, then a divisor sieve selects the first
   allowed period. It takes `O(n^2 / 64 + n * sqrt(n))` time and `O(n)` space,
-  with a constant factor for the six colors. Part 1 runs it per line; Part 2
-  runs it once on the concatenated barcode.
+  with a constant factor for the six colors. Part 1 runs it per line and uses
+  `O(N)` total space for parsed input; Part 2 runs it once on the concatenated
+  barcode.
 
 Both variants are checked against the public examples and an independent
 small-input oracle. The benchmark report records the measured implementation
