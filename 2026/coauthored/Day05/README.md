@@ -43,4 +43,4 @@ For `b` buttons, at most `d=3` presses, and `R` reachable screen values:
 
 The variants are checked against the public examples and independent
 small-input oracles. The benchmark report records the measured implementation
-choice for the supplied input.
+choice for the supplied input; see [BENCHMARKS.md](BENCHMARKS.md).
