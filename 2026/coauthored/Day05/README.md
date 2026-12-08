@@ -1,9 +1,10 @@
 # Day 5: Rhythmic Factory
 
-The microwave begins at zero and offers append, arithmetic, digit replacement,
+The microwave begins at zero and offers append, arithmetic, number-sequence replacement,
 octal conversion, and backspace buttons. Part 1 sums distinct values reachable
-within three presses; part 2 sums distinct values reachable with any number of
-presses while the four-digit display prevents values above 9,999.
+within three presses without a display limit; part 2 sums distinct values
+reachable with any number of presses. In part 2, an attempted value above
+9,999 leaves the display unchanged.
 
 See the [puzzle statement](https://adventofcode.com/2026/day/5).
 
@@ -29,18 +30,20 @@ Keep personal input and generated answer files outside the checkout.
 
 ## Approaches
 
-For `b` buttons, at most `d=3` presses, and `R` reachable screen values:
+For `b` buttons and `R` reachable values, excluding the cost of arithmetic
+on arbitrarily large integers in part 1:
 
 - `HashSetFrontiers` uses sparse hash sets per press depth and filters against
   a global reached set. It takes `O(b * R)` time and `O(R)` space.
-- `DenseQueue` uses a fixed-size visited array, depth array, and integer queue.
-  It takes `O(b * R)` time and `O(10,000)` space, for either the depth-limited
-  or full reachability search.
+- `Queue` uses a hash set and a breadth-first queue for the unbounded,
+  depth-limited part 1. It takes `O(b * R)` time and `O(R)` space.
+- `DenseQueue` uses a fixed-size visited array and integer queue for part 2.
+  It takes `O(b * R)` time and `O(10,000)` space.
 - `BitsetFrontier` stores visited values and each BFS frontier in packed bits.
   It takes `O(b * R + W * D)` time and `O(W)` space, where `W=ceil(10,000/64)`
   words and `D` is the maximum shortest-path depth. It avoids per-state
   collection allocation while enumerating only the active frontier.
 
 The variants are checked against the public examples and independent
-small-input oracles. The benchmark report records the measured implementation
-choice for the supplied input; see [BENCHMARKS.md](BENCHMARKS.md).
+small-input oracles. For supplied-input measurements and their limitations,
+see [BENCHMARKS.md](BENCHMARKS.md).

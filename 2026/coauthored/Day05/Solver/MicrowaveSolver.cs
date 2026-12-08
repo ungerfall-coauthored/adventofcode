@@ -7,11 +7,36 @@ public static class MicrowaveSolver
 {
     private const int ScreenMaximum = 9_999;
 
-    public static long Part1HashSet(string input) =>
+    public static BigInteger Part1HashSet(string input) =>
         Part1HashSet(ParseButtons(input));
 
-    public static long Part1DenseQueue(string input) =>
-        DenseBreadthFirstSearch(ParseButtons(input), maximumPresses: 3);
+    public static BigInteger Part1Queue(string input)
+    {
+        Button[] buttons = ParseButtons(input);
+        HashSet<BigInteger> visited = [BigInteger.Zero];
+        Queue<(BigInteger State, int Depth)> queue = new();
+        queue.Enqueue((BigInteger.Zero, 0));
+        BigInteger sum = BigInteger.Zero;
+        while (queue.TryDequeue(out var current))
+        {
+            if (current.Depth == 3)
+            {
+                continue;
+            }
+
+            foreach (Button button in buttons)
+            {
+                BigInteger next = ApplyUnbounded(button, current.State);
+                if (visited.Add(next))
+                {
+                    queue.Enqueue((next, current.Depth + 1));
+                    sum += next;
+                }
+            }
+        }
+
+        return sum;
+    }
 
     public static long Part2DenseQueue(string input) =>
         DenseBreadthFirstSearch(ParseButtons(input), maximumPresses: -1);
@@ -59,20 +84,20 @@ public static class MicrowaveSolver
         return sum;
     }
 
-    private static long Part1HashSet(Button[] buttons)
+    private static BigInteger Part1HashSet(Button[] buttons)
     {
-        HashSet<int> reached = [0];
-        HashSet<int> frontier = [0];
-        long sum = 0;
+        HashSet<BigInteger> reached = [BigInteger.Zero];
+        HashSet<BigInteger> frontier = [BigInteger.Zero];
+        BigInteger sum = BigInteger.Zero;
 
         for (int presses = 0; presses < 3; presses++)
         {
-            HashSet<int> nextFrontier = [];
-            foreach (int state in frontier)
+            HashSet<BigInteger> nextFrontier = [];
+            foreach (BigInteger state in frontier)
             {
                 foreach (Button button in buttons)
                 {
-                    int next = Apply(button, state);
+                    BigInteger next = ApplyUnbounded(button, state);
                     if (reached.Add(next))
                     {
                         nextFrontier.Add(next);
@@ -158,7 +183,7 @@ public static class MicrowaveSolver
             }
             else if (label[0] == '/')
             {
-                int divisor = ParseNonNegative(label[1..], token);
+                BigInteger divisor = ParseNonNegative(label[1..], token);
                 if (divisor == 0)
                 {
                     throw new FormatException($"Button '{token}' cannot divide by zero.");
@@ -176,14 +201,18 @@ public static class MicrowaveSolver
                         throw new FormatException($"Invalid replacement button '{token}'.");
                     }
 
+                    string from = ParseReplacement(label[..arrow], token);
+                    string to = ParseReplacement(label[(arrow + 2)..], token);
                     buttons[index] = new Button(
                         ButtonKind.Replace,
-                        ParseDigit(label[..arrow], token),
-                        ParseDigit(label[(arrow + 2)..], token));
+                        from.Length == 1 ? from[0] - '0' : 0,
+                        to.Length == 1 ? to[0] - '0' : 0,
+                        from: from,
+                        to: to);
                 }
                 else
                 {
-                    buttons[index] = new Button(ButtonKind.Append, ParseNonNegative(label, token), 0);
+                    buttons[index] = new Button(ButtonKind.Append, ParseNonNegative(label, token), 0, label.Length);
                 }
             }
         }
@@ -191,41 +220,87 @@ public static class MicrowaveSolver
         return buttons;
     }
 
-    private static int ParseNonNegative(ReadOnlySpan<char> value, string token) =>
-        int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int parsed)
+    private static BigInteger ParseNonNegative(ReadOnlySpan<char> value, string token) =>
+        BigInteger.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out BigInteger parsed)
             ? parsed
             : throw new FormatException($"Invalid number in button '{token}'.");
 
-    private static int ParseDigit(ReadOnlySpan<char> value, string token)
+    private static string ParseReplacement(ReadOnlySpan<char> value, string token)
     {
-        int digit = ParseNonNegative(value, token);
-        return digit <= 9
-            ? digit
-            : throw new FormatException($"Replacement digits in button '{token}' must be between 0 and 9.");
+        if (value.IsEmpty)
+        {
+            throw new FormatException($"Invalid replacement button '{token}'.");
+        }
+
+        foreach (char digit in value)
+        {
+            if (digit is < '0' or > '9')
+            {
+                throw new FormatException($"Invalid replacement button '{token}'.");
+            }
+        }
+
+        return value.ToString();
     }
 
     private static int Apply(Button button, int state) =>
         button.Kind switch
         {
-            ButtonKind.Append => Append(state, button.First),
+            ButtonKind.Append => Append(state, button.First, button.Digits),
             ButtonKind.Multiply => KeepWithinScreen((long)state * button.First, state),
             ButtonKind.Divide => state / button.First,
-            ButtonKind.Replace => ReplaceDigits(state, button.First, button.Second),
+            ButtonKind.Replace => button.From.Length == 1 && button.To.Length == 1
+                ? ReplaceDigits(state, button.First, button.Second)
+                : ReplaceCapped(state, button.From, button.To),
             ButtonKind.Octal => ToOctalDigits(state),
             ButtonKind.Backspace => state / 10,
             _ => throw new InvalidOperationException("Unknown button kind."),
         };
 
-    private static int Append(int state, int value)
+    private static int Append(int state, int value, int digits)
     {
-        long scale = 10;
-        for (int remaining = value; remaining >= 10; remaining /= 10)
-        {
-            scale *= 10;
-        }
-
+        int scale = digits >= 4 ? 10_000 : (int)Math.Pow(10, digits);
         long appended = state == 0 ? value : (state * scale) + value;
         return KeepWithinScreen(appended, state);
+    }
+
+    private static BigInteger ApplyUnbounded(Button button, BigInteger state) =>
+        button.Kind switch
+        {
+            ButtonKind.Append => state.IsZero
+                ? button.Operand
+                : (state * BigInteger.Pow(10, button.Digits)) + button.Operand,
+            ButtonKind.Multiply => state * button.Operand,
+            ButtonKind.Divide => state / button.Operand,
+            ButtonKind.Replace => BigInteger.Parse(
+                state.ToString(CultureInfo.InvariantCulture).Replace(
+                    button.From, button.To, StringComparison.Ordinal),
+                CultureInfo.InvariantCulture),
+            ButtonKind.Octal => ToOctalDigitsUnbounded(state),
+            ButtonKind.Backspace => state / 10,
+            _ => throw new InvalidOperationException("Unknown button kind."),
+        };
+
+    private static BigInteger ToOctalDigitsUnbounded(BigInteger state)
+    {
+        BigInteger result = BigInteger.Zero;
+        BigInteger place = BigInteger.One;
+        while (state > 0)
+        {
+            result += (state % 8) * place;
+            state /= 8;
+            place *= 10;
+        }
+
+        return result;
+    }
+
+    private static int ReplaceCapped(int state, string from, string to)
+    {
+        string replaced = state.ToString(CultureInfo.InvariantCulture)
+            .Replace(from, to, StringComparison.Ordinal);
+        BigInteger result = BigInteger.Parse(replaced, CultureInfo.InvariantCulture);
+        return result <= ScreenMaximum ? (int)result : state;
     }
 
     private static int ReplaceDigits(int state, int from, int to)
@@ -286,5 +361,25 @@ public static class MicrowaveSolver
         Backspace,
     }
 
-    private readonly record struct Button(ButtonKind Kind, int First, int Second);
+    private readonly record struct Button
+    {
+        public Button(ButtonKind kind, BigInteger operand, int second, int digits = 0, string from = "", string to = "")
+        {
+            Kind = kind;
+            Operand = operand;
+            First = (int)BigInteger.Min(operand, ScreenMaximum + 1);
+            Second = second;
+            Digits = digits;
+            From = from;
+            To = to;
+        }
+
+        public ButtonKind Kind { get; }
+        public BigInteger Operand { get; }
+        public int First { get; }
+        public int Second { get; }
+        public int Digits { get; }
+        public string From { get; }
+        public string To { get; }
+    }
 }

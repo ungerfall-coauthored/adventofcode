@@ -1,5 +1,6 @@
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Configs;
+using System.Numerics;
 
 namespace Day05.Benchmarks;
 
@@ -20,7 +21,7 @@ public class MicrowaveBenchmarks
         }
 
         input = File.ReadAllText(path);
-        long part1 = MicrowaveSolver.Part1DenseQueue(input);
+        BigInteger part1 = MicrowaveSolver.Part1Queue(input);
         long part2 = MicrowaveSolver.Part2DenseQueue(input);
         if (MicrowaveSolver.Part1HashSet(input) != part1 ||
             MicrowaveSolver.Part2BitsetFrontier(input) != part2)
@@ -31,11 +32,11 @@ public class MicrowaveBenchmarks
 
     [Benchmark(Baseline = true)]
     [BenchmarkCategory("Part 1 parse+solve")]
-    public long Part1DenseQueue() => MicrowaveSolver.Part1DenseQueue(input);
+    public BigInteger Part1Queue() => MicrowaveSolver.Part1Queue(input);
 
     [Benchmark]
     [BenchmarkCategory("Part 1 parse+solve")]
-    public long Part1HashSet() => MicrowaveSolver.Part1HashSet(input);
+    public BigInteger Part1HashSet() => MicrowaveSolver.Part1HashSet(input);
 
     [Benchmark(Baseline = true)]
     [BenchmarkCategory("Part 2 parse+solve")]

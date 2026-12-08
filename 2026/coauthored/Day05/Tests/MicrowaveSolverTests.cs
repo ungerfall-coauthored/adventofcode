@@ -1,4 +1,5 @@
 using Xunit;
+using System.Numerics;
 
 namespace Day05.Tests;
 
@@ -10,7 +11,7 @@ public class MicrowaveSolverTests
     public void Part1MatchesTheOfficialExample()
     {
         Assert.Equal(4_268, MicrowaveSolver.Part1HashSet(Example));
-        Assert.Equal(4_268, MicrowaveSolver.Part1DenseQueue(Example));
+        Assert.Equal(4_268, MicrowaveSolver.Part1Queue(Example));
     }
 
     [Fact]
@@ -32,7 +33,7 @@ public class MicrowaveSolverTests
             long expected = OracleAtMostThree(input);
 
             Assert.Equal(expected, MicrowaveSolver.Part1HashSet(input));
-            Assert.Equal(expected, MicrowaveSolver.Part1DenseQueue(input));
+            Assert.Equal(expected, MicrowaveSolver.Part1Queue(input));
         }
     }
 
@@ -59,7 +60,7 @@ public class MicrowaveSolverTests
     public void AcceptsWhitespaceSeparatedButtons(string input)
     {
         Assert.Equal(
-            MicrowaveSolver.Part1DenseQueue(input),
+            MicrowaveSolver.Part1Queue(input),
             MicrowaveSolver.Part1HashSet(input));
         Assert.Equal(
             MicrowaveSolver.Part2DenseQueue(input),
@@ -70,12 +71,13 @@ public class MicrowaveSolverTests
     [InlineData("")]
     [InlineData("[9] [/?]")]
     [InlineData("[/0]")]
-    [InlineData("[10->2]")]
-    [InlineData("[1->12]")]
+    [InlineData("[->2]")]
+    [InlineData("[1->]")]
+    [InlineData("[1->x]")]
     [InlineData("[9")]
     public void RejectsMalformedButtons(string input)
     {
-        Assert.Throws<FormatException>(() => MicrowaveSolver.Part1DenseQueue(input));
+        Assert.Throws<FormatException>(() => MicrowaveSolver.Part1Queue(input));
         Assert.Throws<FormatException>(() => MicrowaveSolver.Part2BitsetFrontier(input));
     }
 
@@ -85,6 +87,52 @@ public class MicrowaveSolverTests
         Assert.Equal(9_999, MicrowaveSolver.Part2DenseQueue("[9999] [*2]"));
         Assert.Equal(9_999, MicrowaveSolver.Part2BitsetFrontier("[9999] [*2]"));
         Assert.Equal(0, MicrowaveSolver.Part2DenseQueue("[0] [bksp]"));
+        string input = "[9999] [oct] [/2] [bksp] [9->0] [0->1] [*12345678901234567890]";
+        Assert.Equal(OracleAllReachable("[9999] [oct] [/2] [bksp] [9->0] [0->1] [*10000]"),
+            MicrowaveSolver.Part2DenseQueue(input));
+        Assert.Equal(MicrowaveSolver.Part2DenseQueue(input), MicrowaveSolver.Part2BitsetFrontier(input));
+    }
+
+    [Fact]
+    public void Part1HasNoDisplayLimitAndSupportsLargeValues()
+    {
+        BigInteger value = BigInteger.Parse("12345678901234567890");
+        BigInteger appended = BigInteger.Parse("1234567890123456789012345678901234567890");
+        BigInteger thrice = BigInteger.Parse("123456789012345678901234567890123456789012345678901234567890");
+        BigInteger expected = value + appended + thrice;
+        Assert.Equal(expected, MicrowaveSolver.Part1HashSet("[12345678901234567890]"));
+        Assert.Equal(expected, MicrowaveSolver.Part1Queue("[12345678901234567890]"));
+        Assert.Equal(0, MicrowaveSolver.Part2DenseQueue("[12345678901234567890]"));
+    }
+
+    [Fact]
+    public void AppendPreservesLeadingZeroes()
+    {
+        Assert.Equal(OracleAtMostThree("[1] [01]"), MicrowaveSolver.Part1HashSet("[1] [01]"));
+        Assert.Equal(OracleAtMostThree("[1] [01]"), MicrowaveSolver.Part1Queue("[1] [01]"));
+        Assert.Equal(OracleAllReachable("[1] [01]"), MicrowaveSolver.Part2DenseQueue("[1] [01]"));
+        Assert.Equal(OracleAllReachable("[1] [01]"), MicrowaveSolver.Part2BitsetFrontier("[1] [01]"));
+    }
+
+    [Theory]
+    [InlineData("[10] [10->2] [2->123]")]
+    [InlineData("[1] [1->10000]")]
+    [InlineData("[1] [1->01]")]
+    public void ReplacesNumberSequencesAndAppliesPart2Limit(string input)
+    {
+        Assert.Equal(OracleAtMostThree(input), MicrowaveSolver.Part1HashSet(input));
+        Assert.Equal(OracleAtMostThree(input), MicrowaveSolver.Part1Queue(input));
+        Assert.Equal(OracleAllReachable(input), MicrowaveSolver.Part2DenseQueue(input));
+        Assert.Equal(OracleAllReachable(input), MicrowaveSolver.Part2BitsetFrontier(input));
+    }
+
+    [Fact]
+    public void UnboundedOctalAndArithmeticCanExceedTheDisplayLimit()
+    {
+        Assert.Equal(OracleAtMostThree("[9] [oct] [*9999] [/3] [bksp] [9->0]"),
+            MicrowaveSolver.Part1HashSet("[9] [oct] [*9999] [/3] [bksp] [9->0]"));
+        Assert.Equal(OracleAtMostThree("[9] [oct] [*9999] [/3] [bksp] [9->0]"),
+            MicrowaveSolver.Part1Queue("[9] [oct] [*9999] [/3] [bksp] [9->0]"));
     }
 
     [Fact]
@@ -107,6 +155,35 @@ public class MicrowaveSolverTests
         Assert.Equal(1, aliasCode);
         Assert.Contains("same file", aliasError, StringComparison.Ordinal);
         Assert.Equal(Example, File.ReadAllText(input));
+    }
+
+    [Fact]
+    public void RejectsSymlinkDestinationsAndInputAliases()
+    {
+        using TemporaryDirectory directory = new();
+        string input = directory.Write("input.txt", Example);
+        string alias = Path.Combine(directory.Path, "alias.txt");
+        File.CreateSymbolicLink(alias, input);
+        Assert.Equal(1, Run(input, "--output", alias).ExitCode);
+        Assert.Equal(Example, File.ReadAllText(input));
+
+        string dangling = Path.Combine(directory.Path, "dangling.txt");
+        File.CreateSymbolicLink(dangling, Path.Combine(directory.Path, "missing.txt"));
+        Assert.Equal(1, Run(input, "--output", dangling).ExitCode);
+        Assert.NotNull(new FileInfo(dangling).LinkTarget);
+    }
+
+    [Fact]
+    public void WritesAndChecksPart1BeyondInt64()
+    {
+        using TemporaryDirectory directory = new();
+        string input = directory.Write("input.txt", "[12345678901234567890]");
+        string outputPath = Path.Combine(directory.Path, "answers.txt");
+        string expected = (BigInteger.Parse("12345678901234567890") +
+            BigInteger.Parse("1234567890123456789012345678901234567890") +
+            BigInteger.Parse("123456789012345678901234567890123456789012345678901234567890")).ToString();
+        Assert.Equal(0, Run(input, "--expect", expected, "0", "--output", outputPath).ExitCode);
+        Assert.Equal($"{expected}\n0\n", File.ReadAllText(outputPath));
     }
 
     private static long OracleAtMostThree(string input)
@@ -142,7 +219,7 @@ public class MicrowaveSolverTests
         {
             foreach (string button in buttons)
             {
-                int next = OracleApply(button, state);
+                int next = OracleApply(button, state, capped: true);
                 if (visited.Add(next))
                 {
                     queue.Enqueue(next);
@@ -153,13 +230,14 @@ public class MicrowaveSolverTests
         return visited.Sum(value => (long)value);
     }
 
-    private static int OracleApply(string token, int state)
+    private static int OracleApply(string token, int state, bool capped = false)
     {
         string label = token[1..^1];
         if (label == "oct")
         {
             string octal = Convert.ToString(state, 8);
-            return int.TryParse(octal, out int result) && result <= 9_999 ? result : state;
+            int result = int.Parse(octal, System.Globalization.CultureInfo.InvariantCulture);
+            return capped && result > 9_999 ? state : result;
         }
 
         if (label == "bksp")
@@ -170,7 +248,7 @@ public class MicrowaveSolverTests
         if (label.StartsWith('*'))
         {
             long result = (long)state * int.Parse(label[1..], System.Globalization.CultureInfo.InvariantCulture);
-            return result <= 9_999 ? (int)result : state;
+            return capped && result > 9_999 ? state : (int)result;
         }
 
         if (label.StartsWith('/'))
@@ -183,12 +261,13 @@ public class MicrowaveSolverTests
         {
             string digits = state.ToString(System.Globalization.CultureInfo.InvariantCulture)
                 .Replace(label[..arrow], label[(arrow + 2)..], StringComparison.Ordinal);
-            return int.Parse(digits, System.Globalization.CultureInfo.InvariantCulture);
+            BigInteger result = BigInteger.Parse(digits, System.Globalization.CultureInfo.InvariantCulture);
+            return capped && result > 9_999 ? state : (int)result;
         }
 
         int appended = int.Parse(label, System.Globalization.CultureInfo.InvariantCulture);
         long extended = state == 0 ? appended : (state * (long)Math.Pow(10, label.Length)) + appended;
-        return extended <= 9_999 ? (int)extended : state;
+        return capped && extended > 9_999 ? state : (int)extended;
     }
 
     private static (int ExitCode, string Output, string Error) Run(params string[] args)

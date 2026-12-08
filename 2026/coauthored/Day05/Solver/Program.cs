@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 
 namespace Day05;
 
@@ -16,7 +17,7 @@ public static class Program
             }
 
             string? outputPath = null;
-            (long Part1, long Part2)? expected = null;
+            (BigInteger Part1, long Part2)? expected = null;
             for (int index = 1; index < args.Length;)
             {
                 if (args[index] == "--output" && index + 1 < args.Length && outputPath is null)
@@ -27,7 +28,7 @@ public static class Program
                 else if (args[index] == "--expect" && index + 2 < args.Length && expected is null)
                 {
                     expected = (
-                        long.Parse(args[index + 1], CultureInfo.InvariantCulture),
+                        BigInteger.Parse(args[index + 1], CultureInfo.InvariantCulture),
                         long.Parse(args[index + 2], CultureInfo.InvariantCulture));
                     index += 3;
                 }
@@ -38,7 +39,7 @@ public static class Program
             }
 
             string input = File.ReadAllText(args[0]);
-            long part1 = MicrowaveSolver.Part1DenseQueue(input);
+            BigInteger part1 = MicrowaveSolver.Part1Queue(input);
             long part2 = MicrowaveSolver.Part2DenseQueue(input);
             if (MicrowaveSolver.Part1HashSet(input) != part1 ||
                 MicrowaveSolver.Part2BitsetFrontier(input) != part2)

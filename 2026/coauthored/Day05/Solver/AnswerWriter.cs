@@ -1,11 +1,12 @@
 using System.Globalization;
+using System.Numerics;
 using System.Runtime.InteropServices;
 
 namespace Day05;
 
 public static class AnswerWriter
 {
-    public static void Write(string inputPath, string outputPath, long part1, long part2)
+    public static void Write(string inputPath, string outputPath, BigInteger part1, long part2)
     {
         string input = Path.GetFullPath(inputPath);
         string output = Path.GetFullPath(outputPath);
