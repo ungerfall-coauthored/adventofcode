@@ -72,6 +72,24 @@ public class CommandTests
     }
 
     [Fact]
+    public void RejectsSymbolicLinkDestinationsThatPointElsewhere()
+    {
+        using TemporaryDirectory directory = new();
+        string input = directory.Write("input.txt", Example);
+        string target = directory.Write("target.txt", "keep\n");
+        string link = Path.Combine(directory.Path, "link.txt");
+        File.CreateSymbolicLink(link, target);
+
+        (int code, string output, string error) = Run([input, .. ExampleArguments, "--output", link]);
+
+        Assert.Equal(1, code);
+        Assert.Empty(output);
+        Assert.Contains("symbolic link", error, StringComparison.Ordinal);
+        Assert.Equal("keep\n", File.ReadAllText(target));
+        Assert.Equal(target, new FileInfo(link).LinkTarget);
+    }
+
+    [Fact]
     public void RejectsUsageErrors()
     {
         using TemporaryDirectory directory = new();
@@ -118,10 +136,34 @@ public class CommandTests
         Assert.Equal(1, Run([notAGrid, .. arguments]).ExitCode);
         Assert.Equal(1, Run([disconnected, .. arguments]).ExitCode);
 
-        // Two variants accept this rewired grid and the two breadth-first variants answer with a wrong position;
-        // cross-checking all variants still rejects it.
+        // This rewired grid keeps a grid's degree profile. The breadth-first part 2 variants answer with a wrong
+        // position, but the corner-distances and row-sweep variants reject it, so the executable fails.
         string rewired = directory.Write("rewired.txt", GridFixture.RewiredFiveByFive());
         Assert.Equal(1, Run([rewired, "--anchor", "1=0,0", "--anchor", "2=1,0", "--anchor", "6=0,1", "--find", "25"]).ExitCode);
+    }
+
+    [Fact]
+    public void RejectsANonGridThatOnlyTheRowSweepDetects()
+    {
+        // Rewiring wires 2-3 and 7-8 of the row-by-row 3x3 grid (1 2 3 / 4 5 6 / 7 8 9) into 2-8 and 7-3 keeps the
+        // degree profile and connectivity of a grid; the other variants accept it and only the row sweep notices.
+        const string rewired = "1-2,4\n2-5,8\n3-6\n4-5,7\n5-6,8\n6-9\n7-3\n8-9";
+        Anchor[] anchors = [new(1, new(0, 0)), new(2, new(1, 0)), new(4, new(0, 1))];
+        Variants.AssertPart1(5, rewired);
+        Assert.Equal(
+            LightGridSolver.Part2HashBfs(rewired, anchors, 9),
+            LightGridSolver.Part2CornerBfs(rewired, anchors, 9));
+        Assert.Throws<InvalidOperationException>(() => LightGridSolver.Part2RowSweep(rewired, anchors, 9));
+
+        using TemporaryDirectory directory = new();
+        string input = directory.Write("rewired.txt", rewired);
+
+        (int code, string output, string error) =
+            Run([input, "--anchor", "1=0,0", "--anchor", "2=1,0", "--anchor", "4=0,1", "--find", "9"]);
+
+        Assert.Equal(1, code);
+        Assert.Empty(output);
+        Assert.Contains("square grid", error, StringComparison.Ordinal);
     }
 
     [Fact]

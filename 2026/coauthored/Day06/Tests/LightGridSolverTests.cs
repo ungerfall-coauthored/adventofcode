@@ -267,6 +267,8 @@ public class LightGridSolverTests
     [InlineData("1-2,,3")]
     [InlineData("a-1")]
     [InlineData("1-b")]
+    [InlineData("1-:")]
+    [InlineData("1-/")]
     [InlineData("1--2")]
     [InlineData("1-2-3")]
     [InlineData("+1-2")]
@@ -300,7 +302,7 @@ public class LightGridSolverTests
 
         foreach ((string name, Func<string, int> solve) in Variants.Part1)
         {
-            Variants.AssertThrows<InvalidOperationException>(name, () => solve(grid.Input));
+            Variants.AssertThrows<InvalidOperationException>(name, () => solve(grid.Input), "even side");
         }
     }
 

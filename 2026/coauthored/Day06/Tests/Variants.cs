@@ -37,13 +37,19 @@ internal static class Variants
         }
     }
 
-    public static void AssertThrows<TException>(string variant, Action action)
+    public static void AssertThrows<TException>(string variant, Action action, string? messagePart = null)
         where TException : Exception
     {
         Exception? thrown = Record.Exception(action);
         Assert.True(
             thrown is TException,
             $"{variant}: expected {typeof(TException).Name} but got {thrown?.GetType().Name ?? "no exception"}.");
+        if (messagePart is not null)
+        {
+            Assert.True(
+                thrown!.Message.Contains(messagePart, StringComparison.Ordinal),
+                $"{variant}: expected a message containing \"{messagePart}\" but got \"{thrown.Message}\".");
+        }
     }
 
     public static void AssertAllThrow<TException>(string input, Anchor[] anchors, int lightId)
