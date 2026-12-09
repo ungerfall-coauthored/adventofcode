@@ -15,9 +15,10 @@ answers are passed at run time and are not stored in this repository.
 
 ## Run and validate
 
-Use the stable .NET 10 SDK 10.0.404 and C# 14 pinned in `global.json`. A .NET 11
-SDK is also installed on the measurement machine, but BenchmarkDotNet 0.15.8,
-the latest stable release, cannot benchmark `net11.0` targets (it fails with
+Use the stable .NET 10 SDK 10.0.404 pinned in `global.json` and C# 14 set in
+`Directory.Build.props`. A .NET 11 SDK is also installed on the measurement
+machine, but BenchmarkDotNet 0.15.8, the latest stable release, cannot benchmark
+`net11.0` targets (it fails with
 `GetRuntimeVersion not implemented for NotRecognized`), so .NET 10 is kept.
 Dependencies, including BenchmarkDotNet, are version-pinned.
 
@@ -46,8 +47,9 @@ and generated answer files outside the checkout.
 
 For `V` lights on a square grid of side `N = sqrt(V)`, there are `2N(N-1) < 2V`
 wires, so linear bounds in `V` are linear in the input size. Every variant
-parses the input once. The three flat-array variants share `LightGraph`, which
-numbers lights by first appearance and keeps four neighbor slots per light.
+parses the input once. The four flat-array variants (two per part) share
+`LightGraph`, which numbers lights by first appearance and keeps four neighbor
+slots per light.
 
 Part 1, the middle light:
 
@@ -74,7 +76,8 @@ Part 2, the anchored coordinates:
 
 All part 2 variants then map the requested light with `Orientation.Resolve`:
 it tries the eight rotations and reflections of the lattice, each followed by
-the translation that fits the first anchor, and uses `O(1)` work per candidate.
+the translation that fits the first anchor, and checks the other `k - 1` anchors
+in `O(k)` time per candidate.
 It fails when none fits (inconsistent anchors) or several fit (for example
 anchors on one horizontal, vertical, or diagonal line), rather than guessing.
 Three non-collinear anchors always determine the orientation uniquely.

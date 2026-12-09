@@ -25,6 +25,8 @@ The benchmarked Git blob IDs (`git hash-object`) are:
 ## Environment and command
 
 - .NET SDK 10.0.404; .NET runtime 10.0.15; x64 RyuJIT (`x86-64-v3`).
+- The measured assemblies were built in Release with the `Directory.Build.props`
+  settings, which include checked arithmetic (`CheckForOverflowUnderflow`).
 - Arch Linux under WSL2; Intel Core Ultra 7 165H at 3.07 GHz. BenchmarkDotNet
   reported one available CPU (22 logical / 11 physical host cores); results
   may be affected by virtualization and shared-host contention. One benchmark
@@ -117,7 +119,7 @@ dotnet run --project Solver -c Release --no-build -- /path/to/input.txt \
   --anchor ID=X,Y --anchor ID=X,Y --anchor ID=X,Y --find ID --expect PART1 X,Y
 ```
 
-The measured code passed the Release build, formatting verification, and all 99
+The measured code passed the Release build, formatting verification, and all 103
 tests: the public example for both parts, a placement of every example light,
 seeded generated grids under all eight orientations with an independent
 minimum-eccentricity oracle, malformed and non-grid inputs, anchor handling, ID
